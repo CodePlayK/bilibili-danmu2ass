@@ -1,0 +1,762 @@
+[gd_scene format=3 uid="uid://dby0twkac314w"]
+
+[ext_resource type="Script" uid="uid://dhj7oehtt8wgn" path="res://src/main.gd" id="1_main"]
+[ext_resource type="Texture2D" uid="uid://4jmmllfesfjf" path="res://assets/images.jpg" id="2_gh0ne"]
+
+[sub_resource type="StyleBoxFlat" id="CardPanel"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.86, 0.906, 0.953, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="PrimaryNormal"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.231, 0.51, 0.965, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="PrimaryDark"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.184, 0.435, 0.859, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="PrimaryDisabled"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.659, 0.776, 0.941, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Main" type="Control" unique_id=1542751016]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+
+[node name="BG" type="ColorRect" parent="." unique_id=1505387351]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.961, 0.973, 0.988, 1)
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=1016629431]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Root" type="HBoxContainer" parent="Margin" unique_id=1393176768]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Left" type="VBoxContainer" parent="Margin/Root" unique_id=137965336]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="LinkHint" type="Label" parent="Margin/Root/Left" unique_id=1734523119]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "B 站视频链接（支持 BV / av / ep / ss / b23.tv 短链，普通视频链接带 ?p=N 取对应分P）"
+
+[node name="LinkRow" type="HBoxContainer" parent="Margin/Root/Left" unique_id=1323304280]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LinkInput" type="LineEdit" parent="Margin/Root/Left/LinkRow" unique_id=1740501209]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "粘贴 B 站视频/番剧链接或 BV/av/ep/ss 号；回车即可解析"
+placeholder_text = "https://www.bilibili.com/video/BV……"
+
+[node name="ParseBtn" type="Button" parent="Margin/Root/Left/LinkRow" unique_id=1651642124]
+custom_minimum_size = Vector2(64, 32)
+layout_mode = 2
+tooltip_text = "拉取链接信息：标题、分P、时长、弹幕 cid"
+focus_mode = 0
+text = "解析"
+
+[node name="LinkHistory" type="MenuButton" parent="Margin/Root/Left/LinkRow" unique_id=1967001001]
+custom_minimum_size = Vector2(56, 32)
+layout_mode = 2
+tooltip_text = "最近解析过的链接，点选即填入"
+focus_mode = 0
+text = "历史"
+
+[node name="InfoCard" type="PanelContainer" parent="Margin/Root/Left" unique_id=1624661139]
+layout_mode = 2
+theme_override_styles/panel = SubResource("CardPanel")
+
+[node name="InfoV" type="VBoxContainer" parent="Margin/Root/Left/InfoCard" unique_id=1378505748]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TitleLabel" type="Label" parent="Margin/Root/Left/InfoCard/InfoV" unique_id=1874858782]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0667, 0.0941, 0.1529, 1)
+theme_override_font_sizes/font_size = 14
+text = "未解析视频"
+text_overrun_behavior = 3
+
+[node name="DetailLabel" type="Label" parent="Margin/Root/Left/InfoCard/InfoV" unique_id=1742542880]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "贴上链接后点击「解析」"
+text_overrun_behavior = 3
+
+[node name="VideoHint" type="Label" parent="Margin/Root/Left" unique_id=1248752412]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "本地视频文件"
+
+[node name="VideoRow" type="HBoxContainer" parent="Margin/Root/Left" unique_id=1650372619]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="VideoInput" type="LineEdit" parent="Margin/Root/Left/VideoRow" unique_id=1918835640]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "本地视频完整路径；字幕将保存到视频同目录同名"
+placeholder_text = "选择要叠加弹幕的视频（转换后字幕存到视频同名目录）"
+
+[node name="VideoBtn" type="Button" parent="Margin/Root/Left/VideoRow" unique_id=1848203398]
+custom_minimum_size = Vector2(64, 32)
+layout_mode = 2
+tooltip_text = "打开文件选择框选择本地视频"
+focus_mode = 0
+text = "浏览…"
+
+[node name="VideoHistory" type="MenuButton" parent="Margin/Root/Left/VideoRow" unique_id=1967001002]
+custom_minimum_size = Vector2(56, 32)
+layout_mode = 2
+tooltip_text = "最近用过的视频目录，点选快速定位文件"
+focus_mode = 0
+text = "历史"
+
+[node name="SubHint" type="Label" parent="Margin/Root/Left" unique_id=1810002001]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "字幕（可选）：与弹幕合并，防止只有弹幕看不到字幕"
+
+[node name="SubRow" type="HBoxContainer" parent="Margin/Root/Left" unique_id=1810002002]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SubOption" type="OptionButton" parent="Margin/Root/Left/SubRow" unique_id=1810002003]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "选择要与弹幕合并的外部字幕文件（.ass/.ssa/.srt/.vtt）；
+视频内嵌字幕请用 PotPlayer 次字幕功能同时显示（详见帮助/关于）"
+focus_mode = 0
+
+[node name="SubBtn" type="Button" parent="Margin/Root/Left/SubRow" unique_id=1810002004]
+custom_minimum_size = Vector2(64, 32)
+layout_mode = 2
+tooltip_text = "浏览选择外部字幕文件（.ass/.ssa/.srt/.vtt）"
+focus_mode = 0
+text = "浏览…"
+
+[node name="PPHint" type="Label" parent="Margin/Root/Left" unique_id=366875669]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "PotPlayer 程序（用于转换后自动拉起播放）"
+
+[node name="PPRow" type="HBoxContainer" parent="Margin/Root/Left" unique_id=1233310854]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PPInput" type="LineEdit" parent="Margin/Root/Left/PPRow" unique_id=551019869]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "PotPlayer 程序路径；留空时转换后自动检测常用安装位置"
+placeholder_text = "PotPlayerMini64.exe 路径（留空则自动检测）"
+
+[node name="PPBtn" type="Button" parent="Margin/Root/Left/PPRow" unique_id=744107524]
+custom_minimum_size = Vector2(64, 32)
+layout_mode = 2
+tooltip_text = "浏览选择 PotPlayer 程序"
+focus_mode = 0
+text = "浏览…"
+
+[node name="PPFindBtn" type="Button" parent="Margin/Root/Left/PPRow" unique_id=733777699]
+custom_minimum_size = Vector2(72, 32)
+layout_mode = 2
+tooltip_text = "在常见安装位置与注册表里查找 PotPlayer"
+focus_mode = 0
+text = "自动检测"
+
+[node name="LaunchRow" type="HBoxContainer" parent="Margin/Root/Left" unique_id=1470162944]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="AutoLaunch" type="CheckBox" parent="Margin/Root/Left/LaunchRow" unique_id=562267110]
+layout_mode = 2
+tooltip_text = "勾选后转换完成立即调用 PotPlayer 打开该视频"
+button_pressed = true
+text = "转换完成后自动用 PotPlayer 播放该视频"
+
+[node name="ConvertBtn" type="Button" parent="Margin/Root/Left" unique_id=1335778144]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+tooltip_text = "拉取全部弹幕并生成 ASS 字幕，保存到视频同目录同名（PotPlayer 自动加载）"
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("PrimaryNormal")
+theme_override_styles/pressed = SubResource("PrimaryDark")
+theme_override_styles/hover = SubResource("PrimaryDark")
+theme_override_styles/disabled = SubResource("PrimaryDisabled")
+text = "转换并保存弹幕字幕"
+
+[node name="StatusLabel" type="Label" parent="Margin/Root/Left" unique_id=1362485470]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 12
+
+[node name="LogHint" type="Label" parent="Margin/Root/Left" unique_id=523311288]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "运行日志"
+
+[node name="LogText" type="RichTextLabel" parent="Margin/Root/Left" unique_id=808303873]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.0667, 0.0941, 0.1529, 1)
+theme_override_font_sizes/normal_font_size = 11
+bbcode_enabled = true
+scroll_following = true
+
+[node name="RightPanel" type="PanelContainer" parent="Margin/Root" unique_id=906621087]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("CardPanel")
+
+[node name="RightV" type="VBoxContainer" parent="Margin/Root/RightPanel" unique_id=943930972]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="ParamsTitle" type="Label" parent="Margin/Root/RightPanel/RightV" unique_id=1117975939]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0667, 0.0941, 0.1529, 1)
+theme_override_font_sizes/font_size = 14
+text = "弹幕参数"
+
+[node name="ParamBox" type="VBoxContainer" parent="Margin/Root/RightPanel/RightV" unique_id=24700001]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="TypeRow" type="HBoxContainer" parent="Margin/Root/RightPanel/RightV/ParamBox" unique_id=24700003]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ChkScroll" type="CheckBox" parent="Margin/Root/RightPanel/RightV/ParamBox/TypeRow" unique_id=1433196848]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "从右向左飞过的普通弹幕（占大多数）"
+button_pressed = true
+text = "滚动弹幕"
+
+[node name="ChkTop" type="CheckBox" parent="Margin/Root/RightPanel/RightV/ParamBox/TypeRow" unique_id=721393930]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "显示在屏幕顶部的固定弹幕"
+button_pressed = true
+text = "顶部弹幕"
+
+[node name="ChkBottom" type="CheckBox" parent="Margin/Root/RightPanel/RightV/ParamBox/TypeRow" unique_id=217547910]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "显示在屏幕底部的固定弹幕"
+button_pressed = true
+text = "底部弹幕"
+
+[node name="ParamGrid" type="GridContainer" parent="Margin/Root/RightPanel/RightV/ParamBox" unique_id=24700002]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="FontSizeHint" type="Label" parent="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid" unique_id=441966172]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "字号（1080P基准）"
+
+[node name="SpinFont" type="SpinBox" parent="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid" unique_id=1845318932]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "弹幕基准字号；B 站标准字号对应 40，随视频分辨率自动缩放"
+min_value = 20.0
+max_value = 80.0
+value = 40.0
+
+[node name="OpacityHint" type="Label" parent="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid" unique_id=1539941335]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "不透明度"
+
+[node name="OpacityRow" type="HBoxContainer" parent="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid" unique_id=2116411433]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="OpacitySlider" type="HSlider" parent="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid/OpacityRow" unique_id=671398877]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+tooltip_text = "弹幕整体不透明度，B 站默认 100%"
+min_value = 0.1
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="OpacityVal" type="Label" parent="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid/OpacityRow" unique_id=1460074377]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0667, 0.0941, 0.1529, 1)
+theme_override_font_sizes/font_size = 11
+text = "100%"
+
+[node name="SpeedHint" type="Label" parent="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid" unique_id=898649519]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "弹幕滚动速度"
+
+[node name="SpeedOption" type="OptionButton" parent="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid" unique_id=1401189691]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "滚动弹幕的飞行速度，档位与 B 站播放器一致"
+focus_mode = 0
+selected = 2
+item_count = 5
+popup/item_0/text = "极慢（×0.5）"
+popup/item_0/id = 0
+popup/item_1/text = "慢（×0.75）"
+popup/item_1/id = 1
+popup/item_2/text = "正常（×1）"
+popup/item_2/id = 2
+popup/item_3/text = "快（×1.25）"
+popup/item_3/id = 3
+popup/item_4/text = "极快（×1.5）"
+popup/item_4/id = 4
+
+[node name="AreaHint" type="Label" parent="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid" unique_id=2031474699]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "弹幕显示区域"
+
+[node name="AreaOption" type="OptionButton" parent="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid" unique_id=1905133510]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "滚动弹幕占用的屏幕高度范围，档位与 B 站播放器一致；区域越小密度越高、丢弃越多"
+focus_mode = 0
+selected = 3
+item_count = 5
+popup/item_0/text = "10% 屏幕高度"
+popup/item_0/id = 0
+popup/item_1/text = "25% 屏幕高度"
+popup/item_1/id = 1
+popup/item_2/text = "50% 屏幕高度"
+popup/item_2/id = 2
+popup/item_3/text = "75% 屏幕高度（B站默认）"
+popup/item_3/id = 3
+popup/item_4/text = "100% 全屏"
+popup/item_4/id = 4
+
+[node name="FixHint" type="Label" parent="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid" unique_id=1231885772]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "固定弹幕停留(秒)"
+
+[node name="SpinFix" type="SpinBox" parent="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid" unique_id=871942712]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "顶部/底部固定弹幕的停留时长，B 站默认 5 秒"
+min_value = 1.0
+max_value = 15.0
+step = 0.5
+value = 5.0
+
+[node name="CookieHint" type="Label" parent="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid" unique_id=519967930]
+layout_mode = 2
+tooltip_text = "拉取番剧/会员内容弹幕时需要；普通视频不用填。
+网页登录B站后，F12 → 网络 → 任意请求 → 复制 Cookie 整段粘贴到这里。"
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "Cookie（可选）"
+
+[node name="CookieInput" type="LineEdit" parent="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid" unique_id=1720436919]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "仅番剧/会员/地区限定内容需要；普通视频不用填。登录 bilibili.com 后 F12 → 网络 → 任意请求 → 复制整段 Cookie 粘贴到此"
+placeholder_text = "仅番剧/会员内容需要"
+secret = true
+
+[node name="FontHint" type="Label" parent="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid" unique_id=1314900134]
+layout_mode = 2
+tooltip_text = "列出系统已安装字体；浏览器弹幕默认使用微软雅黑"
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "弹幕字体"
+
+[node name="FontOption" type="OptionButton" parent="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid" unique_id=1686104247]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+
+[node name="SepParams" type="ColorRect" parent="Margin/Root/RightPanel/RightV" unique_id=1810002301]
+visible = false
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.47058824, 0.50980395, 0.5803922, 0.4)
+
+[node name="SubStyleTitle" type="Label" parent="Margin/Root/RightPanel/RightV" unique_id=1810002101]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0667, 0.0941, 0.1529, 1)
+theme_override_font_sizes/font_size = 14
+text = "字幕样式"
+
+[node name="SubStyleGrid" type="GridContainer" parent="Margin/Root/RightPanel/RightV" unique_id=1810002102]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="SubStyleModeHint" type="Label" parent="Margin/Root/RightPanel/RightV/SubStyleGrid" unique_id=1810002103]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "样式模式"
+
+[node name="SubStyleMode" type="OptionButton" parent="Margin/Root/RightPanel/RightV/SubStyleGrid" unique_id=1810002104]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "字幕自带样式：.ass/.ssa 字幕原样式与特效全保留（.srt/.vtt 无样式则用白字黑边默认样式）
+自定义样式：统一覆盖字幕的字体、字号、颜色（.ass 行内特效标签仍保留）"
+focus_mode = 0
+selected = 0
+item_count = 2
+popup/item_0/text = "字幕自带样式（默认）"
+popup/item_0/id = 0
+popup/item_1/text = "自定义样式"
+popup/item_1/id = 1
+
+[node name="SubFontHint" type="Label" parent="Margin/Root/RightPanel/RightV/SubStyleGrid" unique_id=1810002105]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "字幕字体"
+
+[node name="SubFontOption" type="OptionButton" parent="Margin/Root/RightPanel/RightV/SubStyleGrid" unique_id=1810002106]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "合并字幕使用的字体（仅「自定义样式」时生效）"
+focus_mode = 0
+disabled = true
+
+[node name="SubSizeHint" type="Label" parent="Margin/Root/RightPanel/RightV/SubStyleGrid" unique_id=1810002107]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "字幕字号(1080P)"
+
+[node name="SubSizeSpin" type="SpinBox" parent="Margin/Root/RightPanel/RightV/SubStyleGrid" unique_id=1810002108]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "合并字幕的字号，1080P 基准（仅「自定义样式」时生效）"
+min_value = 24.0
+value = 55.0
+editable = false
+
+[node name="SubColorHint" type="Label" parent="Margin/Root/RightPanel/RightV/SubStyleGrid" unique_id=1810002109]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 11
+text = "字幕颜色"
+
+[node name="SubColorOption" type="OptionButton" parent="Margin/Root/RightPanel/RightV/SubStyleGrid" unique_id=1810002110]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "合并字幕的文字颜色（仅「自定义样式」时生效）"
+focus_mode = 0
+disabled = true
+selected = 0
+item_count = 4
+popup/item_0/text = "白色"
+popup/item_0/id = 0
+popup/item_1/text = "黄色"
+popup/item_1/id = 1
+popup/item_2/text = "浅蓝色"
+popup/item_2/id = 2
+popup/item_3/text = "浅绿色"
+popup/item_3/id = 3
+
+[node name="BottomSpacer" type="Control" parent="Margin/Root/RightPanel/RightV" unique_id=1810002302]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ActionsGrid" type="GridContainer" parent="Margin/Root/RightPanel/RightV" unique_id=192600808]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 3
+
+[node name="BtnOpenVideo" type="Button" parent="Margin/Root/RightPanel/RightV/ActionsGrid" unique_id=822428211]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "选择本地视频文件"
+focus_mode = 0
+text = "打开视频"
+
+[node name="BtnDefaults" type="Button" parent="Margin/Root/RightPanel/RightV/ActionsGrid" unique_id=1993642410]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "一键还原 B 站网页端弹幕默认样式"
+focus_mode = 0
+text = "恢复默认"
+
+[node name="BtnClearCookie" type="Button" parent="Margin/Root/RightPanel/RightV/ActionsGrid" unique_id=262728148]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "清空Cookie"
+
+[node name="BtnHelpAbout" type="Button" parent="Margin/Root/RightPanel/RightV/ActionsGrid" unique_id=2126953776]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "使用说明与作者信息；含 PGS 内嵌字幕的次字幕播放指引"
+focus_mode = 0
+text = "帮助/关于"
+
+[node name="BtnQuit" type="Button" parent="Margin/Root/RightPanel/RightV/ActionsGrid" unique_id=244298181]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "退出"
+
+[node name="VideoDialog" type="FileDialog" parent="." unique_id=978650107]
+title = "Open a File"
+size = Vector2i(558, 378)
+ok_button_text = "选择"
+file_mode = 0
+access = 2
+filters = PackedStringArray("*.mp4;*.mkv;*.avi;*.flv;*.mov;*.wmv;*.webm;*.ts;*.m2ts;*.ogv ; 视频文件", "*.* ; 所有文件")
+use_native_dialog = true
+
+[node name="PPDialog" type="FileDialog" parent="." unique_id=1308906378]
+oversampling_override = 1.0
+title = "Open a File"
+size = Vector2i(558, 378)
+ok_button_text = "选择"
+file_mode = 0
+access = 2
+filters = PackedStringArray("*.exe ; 程序")
+use_native_dialog = true
+
+[node name="SubDialog" type="FileDialog" parent="." unique_id=1810002201]
+title = "Open a File"
+size = Vector2i(558, 378)
+ok_button_text = "选择"
+file_mode = 0
+access = 2
+filters = PackedStringArray("*.ass;*.ssa;*.srt;*.vtt ; 字幕文件", "*.* ; 所有文件")
+use_native_dialog = true
+
+[node name="HelpAboutDialog" type="Window" parent="." unique_id=2043661562]
+transparent_bg = true
+oversampling_override = 1.0
+title = "帮助 / 关于"
+size = Vector2i(640, 460)
+visible = false
+transient = true
+borderless = true
+transparent = true
+min_size = Vector2i(560, 380)
+
+[node name="Margin" type="MarginContainer" parent="HelpAboutDialog" unique_id=1249400094]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Panel" type="PanelContainer" parent="HelpAboutDialog/Margin" unique_id=1430417299]
+layout_mode = 2
+theme_override_styles/panel = SubResource("CardPanel")
+
+[node name="VBox" type="VBoxContainer" parent="HelpAboutDialog/Margin/Panel" unique_id=392637104]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TopBar" type="HBoxContainer" parent="HelpAboutDialog/Margin/Panel/VBox" unique_id=36348561]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleBarLabel" type="Label" parent="HelpAboutDialog/Margin/Panel/VBox/TopBar" unique_id=578410094]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0667, 0.0941, 0.1529, 1)
+theme_override_font_sizes/font_size = 14
+text = "帮助 / 关于"
+
+[node name="Spacer" type="Control" parent="HelpAboutDialog/Margin/Panel/VBox/TopBar" unique_id=24268932]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CloseBtn" type="Button" parent="HelpAboutDialog/Margin/Panel/VBox/TopBar" unique_id=2140102643]
+custom_minimum_size = Vector2(32, 26)
+layout_mode = 2
+tooltip_text = "关闭"
+focus_mode = 0
+text = "✕"
+
+[node name="HBox" type="HBoxContainer" parent="HelpAboutDialog/Margin/Panel/VBox" unique_id=1568538029]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="Pic" type="TextureRect" parent="HelpAboutDialog/Margin/Panel/VBox/HBox" unique_id=910601541]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_vertical = 3
+tooltip_text = "由 hakace 制作"
+texture = ExtResource("2_gh0ne")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Right" type="VBoxContainer" parent="HelpAboutDialog/Margin/Panel/VBox/HBox" unique_id=1341343371]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="HelpAboutDialog/Margin/Panel/VBox/HBox/Right" unique_id=855808610]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0667, 0.0941, 0.1529, 1)
+theme_override_font_sizes/font_size = 16
+text = "B站弹幕转ASS字幕 v1.3"
+
+[node name="AuthorLabel" type="Label" parent="HelpAboutDialog/Margin/Panel/VBox/HBox/Right" unique_id=1767224358]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.333, 0.412, 1)
+theme_override_font_sizes/font_size = 12
+text = "作者：hakace"
+
+[node name="HelpText" type="RichTextLabel" parent="HelpAboutDialog/Margin/Panel/VBox/HBox/Right" unique_id=828577704]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.0667, 0.0941, 0.1529, 1)
+theme_override_font_sizes/normal_font_size = 12
+theme_override_font_sizes/bold_font_size = 13
+bbcode_enabled = true
+text = "使用步骤
+1. 粘贴 B 站视频链接（BV / av / ep / ss / b23.tv 短链），点「解析」
+2. 选择本地视频文件
+3. 点「转换并保存」，弹幕字幕自动存到视频同名目录
+4. PotPlayer 打开视频即自动加载弹幕
+
+字幕合并（可选）
+在「字幕」下拉选择外部字幕文件（.ass/.ssa/.srt/.vtt），转换时会与弹幕合并成同一个 ASS 文件；字幕样式默认保留原样式，也可在右侧切换为「自定义样式」。
+
+看不到原视频的内嵌字幕？
+蓝光等视频的内嵌字幕多为 PGS 图片字幕，无法转为文本。请用 PotPlayer 次字幕功能同时显示：播放时右键 → 字幕 → 次字幕，选择视频内嵌字幕轨（或另选字幕文件），即可与弹幕同时显示、互不影响。"
+
+[connection signal="text_submitted" from="Margin/Root/Left/LinkRow/LinkInput" to="." method="_on_link_submitted"]
+[connection signal="pressed" from="Margin/Root/Left/LinkRow/ParseBtn" to="." method="_do_parse"]
+[connection signal="pressed" from="Margin/Root/Left/VideoRow/VideoBtn" to="." method="_on_browse_video"]
+[connection signal="item_selected" from="Margin/Root/Left/SubRow/SubOption" to="." method="_on_sub_option"]
+[connection signal="pressed" from="Margin/Root/Left/SubRow/SubBtn" to="." method="_on_browse_sub"]
+[connection signal="pressed" from="Margin/Root/Left/PPRow/PPBtn" to="." method="_on_browse_pp"]
+[connection signal="pressed" from="Margin/Root/Left/PPRow/PPFindBtn" to="." method="_on_detect_potplayer"]
+[connection signal="pressed" from="Margin/Root/Left/ConvertBtn" to="." method="_do_convert"]
+[connection signal="value_changed" from="Margin/Root/RightPanel/RightV/ParamBox/ParamGrid/OpacityRow/OpacitySlider" to="." method="_on_opacity_changed"]
+[connection signal="item_selected" from="Margin/Root/RightPanel/RightV/SubStyleGrid/SubStyleMode" to="." method="_on_substyle_mode"]
+[connection signal="pressed" from="Margin/Root/RightPanel/RightV/ActionsGrid/BtnOpenVideo" to="." method="_on_browse_video"]
+[connection signal="pressed" from="Margin/Root/RightPanel/RightV/ActionsGrid/BtnDefaults" to="." method="_reset_danmaku_defaults"]
+[connection signal="pressed" from="Margin/Root/RightPanel/RightV/ActionsGrid/BtnClearCookie" to="." method="_on_clear_cookie"]
+[connection signal="pressed" from="Margin/Root/RightPanel/RightV/ActionsGrid/BtnHelpAbout" to="." method="_on_show_help_about"]
+[connection signal="pressed" from="Margin/Root/RightPanel/RightV/ActionsGrid/BtnQuit" to="." method="_on_quit"]
+[connection signal="file_selected" from="VideoDialog" to="." method="_on_video_selected"]
+[connection signal="file_selected" from="PPDialog" to="." method="_on_pp_selected"]
+[connection signal="file_selected" from="SubDialog" to="." method="_on_sub_selected"]
+[connection signal="pressed" from="HelpAboutDialog/Margin/Panel/VBox/TopBar/CloseBtn" to="." method="_on_help_about_close"]

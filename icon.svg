@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4A8BF5"/>
+      <stop offset="1" stop-color="#2A62D8"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <!-- 零散弹幕 -->
+  <rect x="22" y="26" width="78" height="14" rx="7" fill="#ffffff"/>
+  <rect x="28" y="46" width="78" height="14" rx="7" fill="#ffffff" fill-opacity="0.86"/>
+  <!-- 转换箭头 -->
+  <path d="M54 66h20l-10 14z" fill="#ffffff" fill-opacity="0.82"
+        stroke="#ffffff" stroke-opacity="0.82" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 成品字幕 -->
+  <rect x="22" y="86" width="84" height="14" rx="7" fill="#FA80A0" fill-opacity="0.94"/>
+</svg>
