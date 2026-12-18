@@ -235,21 +235,25 @@ func _on_show_help_about() -> void:
 	if help_about_dialog.visible:
 		return
 	var card: Control = help_about_dialog.get_node("Margin/Panel")
+	# 关键：窗口出现的第一帧就要是全透明，避免先闪出一帧实心卡片
+	_kill_help_tween()
+	card.modulate.a = 0.0
 	help_block.show()
 	help_about_dialog.popup_centered()
 	await get_tree().process_frame
-	var target_pos := help_about_dialog.position
+	# 布局完成后再设缩放/初始位移（此刻 alpha 还是 0，看不见跳变）
 	card.pivot_offset = card.size / 2.0
-	card.scale = Vector2(0.86, 0.86)
-	card.modulate.a = 0.0
-	help_about_dialog.position = target_pos + Vector2i(0, 16)
+	card.scale = Vector2(0.94, 0.94)
+	var target_pos := help_about_dialog.position
+	help_about_dialog.position = target_pos + Vector2i(0, 14)
 	_kill_help_tween()
 	_help_tween = create_tween().set_parallel(true)
-	_help_tween.tween_property(card, "scale", Vector2.ONE, 0.34) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_help_tween.tween_property(card, "modulate:a", 1.0, 0.18) \
+	# 以透明度为主：透明 → 实体
+	_help_tween.tween_property(card, "modulate:a", 1.0, 0.22) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_help_tween.tween_property(card, "scale", Vector2.ONE, 0.26) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_help_tween.tween_property(help_about_dialog, "position", target_pos, 0.34) \
+	_help_tween.tween_property(help_about_dialog, "position", target_pos, 0.26) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _on_help_about_close() -> void:
@@ -261,9 +265,10 @@ func _close_help_about() -> void:
 	var card: Control = help_about_dialog.get_node("Margin/Panel")
 	_kill_help_tween()
 	_help_tween = create_tween().set_parallel(true)
-	_help_tween.tween_property(card, "scale", Vector2(0.85, 0.85), 0.18) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-	_help_tween.tween_property(card, "modulate:a", 0.0, 0.12) \
+	# 对称地：实体 → 透明
+	_help_tween.tween_property(card, "modulate:a", 0.0, 0.16) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_help_tween.tween_property(card, "scale", Vector2(0.97, 0.97), 0.16) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	_help_tween.chain().tween_callback(func() -> void:
 		help_about_dialog.hide()
@@ -369,10 +374,12 @@ func _apply_theme() -> void:
 
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		t.set_color(state, "Button", C_TEXT)
+	# 禁用态文字：保持可读的中灰（默认值过浅，白底上几乎不可见）
+	t.set_color("font_disabled_color", "Button", Color("9ca3af"))
 	t.set_stylebox("normal", "Button", _flat_btn(Color("fdf8fa"), C_BORDER))
 	t.set_stylebox("hover", "Button", _flat_btn(Color("fdf0f4"), Color("f19db8")))
 	t.set_stylebox("pressed", "Button", _flat_btn(Color("fbdce8"), Color("f19db8")))
-	t.set_stylebox("disabled", "Button", _flat_btn(Color("f5f0f2"), C_BORDER))
+	t.set_stylebox("disabled", "Button", _flat_btn(Color("f8f4f6"), C_BORDER))
 
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		t.set_color(state, "CheckBox", C_TEXT)
@@ -400,6 +407,7 @@ func _apply_theme() -> void:
 	t.set_stylebox("pressed", "MenuButton", _flat_btn(Color("fbdce8"), Color("f19db8")))
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		t.set_color(state, "MenuButton", C_TEXT)
+	t.set_color("font_disabled_color", "MenuButton", Color("9ca3af"))
 
 	var le := _flat_btn(Color("ffffff"), C_BORDER)
 	le.set_corner_radius_all(6)
@@ -452,6 +460,12 @@ func _apply_theme() -> void:
 	tip.content_margin_bottom = 5
 	t.set_stylebox("panel", "TooltipPanel", tip)
 	# 帮助/关于弹窗（独立 Window）：继承主题保证深色文字一致
+	# 背景/边框置空，避免弹出的瞬间出现一圈深色边框或实心底色
+	var empty_sb := StyleBoxEmpty.new()
+	t.set_stylebox("panel", "Window", empty_sb)
+	t.set_stylebox("embedded_border", "Window", empty_sb)
+	help_about_dialog.add_theme_stylebox_override("panel", empty_sb)
+	help_about_dialog.add_theme_stylebox_override("embedded_border", empty_sb)
 	help_about_dialog.theme = t
 
 	theme = t
