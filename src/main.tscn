@@ -13,7 +13,7 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.86, 0.906, 0.953, 1)
+border_color = Color(0.953, 0.851, 0.89, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -24,7 +24,7 @@ content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
-bg_color = Color(0.231, 0.51, 0.965, 1)
+bg_color = Color(0.9843, 0.4471, 0.6, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -35,7 +35,7 @@ content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
-bg_color = Color(0.184, 0.435, 0.859, 1)
+bg_color = Color(0.831, 0.337, 0.49, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -46,7 +46,7 @@ content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
-bg_color = Color(0.659, 0.776, 0.941, 1)
+bg_color = Color(0.973, 0.925, 0.937, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -68,7 +68,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.961, 0.973, 0.988, 1)
+color = Color(0.984, 0.961, 0.973, 1)
 
 [node name="Margin" type="MarginContainer" parent="." unique_id=1016629431]
 layout_mode = 1
@@ -712,7 +712,7 @@ theme_override_constants/separation = 8
 
 [node name="TitleLabel" type="Label" parent="HelpAboutDialog/Margin/Panel/VBox/HBox/Right" unique_id=855808610]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.0667, 0.0941, 0.1529, 1)
+theme_override_colors/font_color = Color(0.9843, 0.4471, 0.6, 1)
 theme_override_font_sizes/font_size = 16
 text = "B站弹幕转ASS字幕 v1.3"
 
@@ -739,7 +739,8 @@ text = "使用步骤
 在「字幕」下拉选择外部字幕文件（.ass/.ssa/.srt/.vtt），转换时会与弹幕合并成同一个 ASS 文件；字幕样式默认保留原样式，也可在右侧切换为「自定义样式」。
 
 看不到原视频的内嵌字幕？
-蓝光等视频的内嵌字幕多为 PGS 图片字幕，无法转为文本。请用 PotPlayer 次字幕功能同时显示：播放时右键 → 字幕 → 次字幕，选择视频内嵌字幕轨（或另选字幕文件），即可与弹幕同时显示、互不影响。"
+推荐一次性开启 PotPlayer 的次字幕：按 F5 打开选项 → 字幕 → 语言/同步/其他 → 勾选「当存在两个以上字幕语言时同时输出次字幕语言」→ 确定。之后播放含内嵌字幕的视频时，弹幕（主字幕）与内嵌字幕（次字幕）自动同时显示，一次设置永久生效。
+临时切换也可以：播放时右键 → 字幕 → 次字幕输出 → 添加字幕…（选择字幕文件），或选「依次选择字幕」（Ctrl+Alt+L）切换内嵌字幕轨。"
 
 [connection signal="text_submitted" from="Margin/Root/Left/LinkRow/LinkInput" to="." method="_on_link_submitted"]
 [connection signal="pressed" from="Margin/Root/Left/LinkRow/ParseBtn" to="." method="_do_parse"]

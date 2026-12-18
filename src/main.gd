@@ -10,12 +10,12 @@ const BiliApiS := preload("res://src/bili_api.gd")
 const Danmaku2Ass := preload("res://src/ass_gen.gd")
 const SubMerge := preload("res://src/subtitle_merge.gd")
 
-# ---------- 配色（与 tscn 保持一致，用于主题与日志配色） ----------
-const C_BG := Color("f5f8fc")
+# ---------- 配色（B站粉主题，用于主题与日志配色） ----------
+const C_BG := Color("fbf5f8")
 const C_CARD := Color("ffffff")
-const C_BORDER := Color("dbe7f3")
-const C_PRIMARY := Color("3b82f6")
-const C_PRIMARY_DARK := Color("2f6fdb")
+const C_BORDER := Color("f3d9e3")
+const C_PRIMARY := Color("fb7299") # B站粉
+const C_PRIMARY_DARK := Color("d4567d")
 const C_TEXT := Color("111827")
 const C_TEXT_SUB := Color("475569")
 const C_OK := Color("16a34a")
@@ -300,15 +300,19 @@ func _push_history(arr: PackedStringArray, value: String) -> PackedStringArray:
 func _apply_theme() -> void:
 	var t := Theme.new()
 	t.default_font_size = 12
+	# 全局字体：微软雅黑（SystemFont 运行时引用系统字体，无需打包字体文件）
+	var ui_font := SystemFont.new()
+	ui_font.font_names = PackedStringArray(["Microsoft YaHei", "微软雅黑", "Microsoft YaHei UI", "Segoe UI"])
+	t.default_font = ui_font
 
 	t.set_color("font_color", "Label", C_TEXT)
 
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		t.set_color(state, "Button", C_TEXT)
-	t.set_stylebox("normal", "Button", _flat_btn(Color("f8fafc"), C_BORDER))
-	t.set_stylebox("hover", "Button", _flat_btn(Color("eff6ff"), Color("93c5fd")))
-	t.set_stylebox("pressed", "Button", _flat_btn(Color("dbeafe"), Color("93c5fd")))
-	t.set_stylebox("disabled", "Button", _flat_btn(Color("f1f5f9"), C_BORDER))
+	t.set_stylebox("normal", "Button", _flat_btn(Color("fdf8fa"), C_BORDER))
+	t.set_stylebox("hover", "Button", _flat_btn(Color("fdf0f4"), Color("f19db8")))
+	t.set_stylebox("pressed", "Button", _flat_btn(Color("fbdce8"), Color("f19db8")))
+	t.set_stylebox("disabled", "Button", _flat_btn(Color("f5f0f2"), C_BORDER))
 
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		t.set_color(state, "CheckBox", C_TEXT)
@@ -320,9 +324,9 @@ func _apply_theme() -> void:
 	cb_n.content_margin_top = 4
 	cb_n.content_margin_bottom = 4
 	var cb_h := cb_n.duplicate()
-	cb_h.bg_color = Color("eff6ff")
+	cb_h.bg_color = Color("fdf0f4")
 	var cb_p := cb_n.duplicate()
-	cb_p.bg_color = Color("dbeafe")
+	cb_p.bg_color = Color("fbdce8")
 	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		t.set_stylebox(st, "CheckBox", cb_n)
 	t.set_stylebox("hover", "CheckBox", cb_h)
@@ -331,9 +335,9 @@ func _apply_theme() -> void:
 	t.set_stylebox("hover_pressed", "CheckBox", cb_p)
 	# MenuButton（历史按钮）与 Button 同样式
 	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
-		t.set_stylebox(st, "MenuButton", _flat_btn(Color("f8fafc"), C_BORDER))
-	t.set_stylebox("hover", "MenuButton", _flat_btn(Color("eff6ff"), Color("93c5fd")))
-	t.set_stylebox("pressed", "MenuButton", _flat_btn(Color("dbeafe"), Color("93c5fd")))
+		t.set_stylebox(st, "MenuButton", _flat_btn(Color("fdf8fa"), C_BORDER))
+	t.set_stylebox("hover", "MenuButton", _flat_btn(Color("fdf0f4"), Color("f19db8")))
+	t.set_stylebox("pressed", "MenuButton", _flat_btn(Color("fbdce8"), Color("f19db8")))
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		t.set_color(state, "MenuButton", C_TEXT)
 
@@ -370,7 +374,7 @@ func _apply_theme() -> void:
 	pm.content_margin_top = 4
 	pm.content_margin_bottom = 4
 	t.set_stylebox("panel", "PopupMenu", pm)
-	t.set_stylebox("hover", "PopupMenu", _flat_btn(Color("eff6ff"), Color.TRANSPARENT))
+	t.set_stylebox("hover", "PopupMenu", _flat_btn(Color("fdf0f4"), Color.TRANSPARENT))
 
 	t.set_color("default_color", "RichTextLabel", C_TEXT)
 	t.set_color("title_color", "AcceptDialog", C_TEXT)
@@ -767,8 +771,9 @@ func _populate_font_options() -> void:
 	if _font_cache.is_empty():
 		var _tf := Time.get_ticks_msec()
 		_font_cache = _list_system_fonts()
-		print("[boot] font-enum sync %d ms (%d fonts)" % [Time.get_ticks_msec() - _tf, _font_cache.size()])
+		print("[boot] font-enum sync %d ms (%d fonts)，已写入缓存" % [Time.get_ticks_msec() - _tf, _font_cache.size()])
 		_fill_font_options(_font_cache, _sub_font_pending)
+		_save_settings() # 缓存立即落盘，下次启动免枚举
 	else:
 		print("[boot] font-enum cached %d fonts (0 ms)" % _font_cache.size())
 		_fill_font_options(_font_cache, _sub_font_pending)

@@ -1,17 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4A8BF5"/>
-      <stop offset="1" stop-color="#2A62D8"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF1F6"/>
+      <stop offset="1" stop-color="#EDF4FF"/>
+    </linearGradient>
+    <linearGradient id="pink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FB7299"/>
+      <stop offset="1" stop-color="#E05C85"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#245EDB"/>
+    </linearGradient>
+    <linearGradient id="mix" x1="52" y1="0" x2="80" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FB7299"/>
+      <stop offset="1" stop-color="#3B82F6"/>
     </linearGradient>
   </defs>
+
   <rect width="128" height="128" rx="28" fill="url(#bg)"/>
-  <!-- 零散弹幕 -->
-  <rect x="22" y="26" width="78" height="14" rx="7" fill="#ffffff"/>
-  <rect x="28" y="46" width="78" height="14" rx="7" fill="#ffffff" fill-opacity="0.86"/>
-  <!-- 转换箭头 -->
-  <path d="M54 66h20l-10 14z" fill="#ffffff" fill-opacity="0.82"
-        stroke="#ffffff" stroke-opacity="0.82" stroke-width="3" stroke-linejoin="round"/>
-  <!-- 成品字幕 -->
-  <rect x="22" y="86" width="84" height="14" rx="7" fill="#FA80A0" fill-opacity="0.94"/>
+
+  <!-- D = 弹幕（B站粉，左上） -->
+  <path d="M20 21 H30 A19 19 0 0 1 30 59 H20 Z"
+        fill="none" stroke="url(#pink)" stroke-width="10.5"
+        stroke-linejoin="round" stroke-linecap="round"/>
+
+  <!-- A = 字幕（蓝，右下） -->
+  <path d="M78 106 L93 69 L108 106"
+        fill="none" stroke="url(#blue)" stroke-width="10.5"
+        stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M84 99 H102"
+        fill="none" stroke="url(#blue)" stroke-width="10.5" stroke-linecap="round"/>
+
+  <!-- 转换箭头（粉 → 蓝渐变，实心三角头，对角指向 A） -->
+  <path d="M56.5 59.5 L62 65"
+        fill="none" stroke="url(#mix)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M67.7 59.3 L78 81 L56.3 70.7 Z"
+        fill="url(#mix)" stroke="url(#mix)" stroke-width="3" stroke-linejoin="round"/>
 </svg>
