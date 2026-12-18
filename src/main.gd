@@ -55,6 +55,7 @@ const C_ERR := Color("dc2626")
 @onready var sub_font_option: OptionButton = $Margin/Root/RightPanel/RightV/SubStyleGrid/SubFontOption
 @onready var sub_size_spin: SpinBox = $Margin/Root/RightPanel/RightV/SubStyleGrid/SubSizeSpin
 @onready var sub_color_option: OptionButton = $Margin/Root/RightPanel/RightV/SubStyleGrid/SubColorOption
+@onready var update_style_btn: Button = $Margin/Root/RightPanel/RightV/ActionsGrid/BtnUpdateStyle
 
 # B 站弹幕设置档位：显示区域 5 档 / 滚动速度 5 档
 const AREA_STEPS := [0.10, 0.25, 0.50, 0.75, 1.0]
@@ -64,6 +65,11 @@ const DEFAULT_SPEED_IDX := 2  # 正常×1，B 站默认
 
 var api: Node # BiliApiS 实例
 var resolved: Dictionary = {}
+# 最近一次转换成功的现场，供「更新弹幕样式」免拉取重新渲染
+var _last_danmaku: Array = []
+var _last_out_path := ""
+var _last_used_sub := false
+var _last_sub_path := ""
 var link_history: Array = [] # [{"link": String, "title": String}]
 var video_history: PackedStringArray = []
 var _help_tween: Tween = null
@@ -571,6 +577,7 @@ func _log(msg: String, level: String = "info") -> void:
 func _set_busy(busy: bool) -> void:
 	parse_btn.disabled = busy
 	convert_btn.disabled = busy
+	update_style_btn.disabled = busy or _last_danmaku.is_empty()
 
 func _do_parse() -> void:
 	var raw := link_input.text
@@ -668,12 +675,43 @@ func _do_convert() -> void:
 		return
 	_log("共拉到 %d 条弹幕，正在生成 ASS 字幕…" % danmaku.size(), "dim")
 
+	var out_path := _target_ass_path(video)
+	# 防覆盖：合并的外部字幕恰为输出同名 .ass 时改存 .danmu.ass
+	if sub_kind == "external" and out_path == sub_external_path:
+		out_path = video.get_basename() + ".danmu.ass"
+		_log("输出路径与所选字幕相同，改存：%s" % out_path, "dim")
+	var save_r := _render_and_save(danmaku, sub_data, out_path)
+	if not save_r.ok:
+		_set_busy(false)
+		status_label.text = ""
+		_log(str(save_r.err), "err")
+		return
+
+	# 记录本次转换现场，供「更新弹幕样式」免拉取重新渲染
+	_last_danmaku = danmaku
+	_last_out_path = out_path
+	_last_used_sub = not sub_data.is_empty()
+	if _last_used_sub:
+		_last_sub_path = sub_external_path
+
+	status_label.text = "转换完成"
+	_set_busy(false)
+	_log("字幕已保存：%s" % out_path, "ok")
+	_log_stats(save_r.gen.stats, save_r.sub_stats)
+	_log("PotPlayer 打开视频即可显示弹幕（同名自动加载）；若未自动加载，请手动拖入该 ASS 文件。", "dim")
+
+	if auto_launch.button_pressed:
+		_launch_potplayer(video)
+
+## 弹幕 → ASS（可选合并外部字幕）并写盘；返回 {ok, err, gen, sub_stats}
+func _render_and_save(danmaku: Array, sub_data: Dictionary, out_path: String) -> Dictionary:
 	# 字幕合并时：弹幕层置于字幕之上，且每条弹幕禁止自动换行（保护通道布局）
 	var gen_cfg := _collect_cfg()
 	if not sub_data.is_empty():
 		var max_layer := 0
 		for e in sub_data.get("events", []):
-			max_layer = maxi(max_layer, int(e.get("layer", 0))) if sub_data.get("format", "") == "ass" else max_layer
+			if sub_data.get("format", "") == "ass":
+				max_layer = maxi(max_layer, int(e.get("layer", 0)))
 		gen_cfg["layer"] = max_layer + 1
 		gen_cfg["q2"] = true
 	var gen: Dictionary = Danmaku2Ass.generate(danmaku, gen_cfg)
@@ -683,32 +721,49 @@ func _do_convert() -> void:
 		var merged: Dictionary = SubMerge.merge(str(gen.ass), sub_data, _sub_style_cfg())
 		final_ass = str(merged.ass)
 		sub_stats = merged.get("stats", {})
-	var stats: Dictionary = gen.stats
-	var out_path := _target_ass_path(video)
-	# 防覆盖：合并的外部字幕恰为输出同名 .ass 时改存 .danmu.ass
-	if sub_kind == "external" and out_path == sub_external_path:
-		out_path = video.get_basename() + ".danmu.ass"
-		_log("输出路径与所选字幕相同，改存：%s" % out_path, "dim")
 	var f := FileAccess.open(out_path, FileAccess.WRITE)
 	if f == null:
-		_set_busy(false)
-		status_label.text = ""
-		_log("无法写入字幕文件：" + out_path, "err")
-		return
+		return {"ok": false, "err": "无法写入字幕文件：" + out_path}
 	f.store_string(final_ass)
 	f.close()
+	return {"ok": true, "gen": gen, "sub_stats": sub_stats}
 
-	status_label.text = "转换完成"
+## 「更新弹幕样式」：不重新拉取弹幕，按当前参数重新渲染并写回最近生成的 ASS
+func _on_update_style() -> void:
+	if _last_danmaku.is_empty() or _last_out_path == "":
+		_log("请先完成一次「转换」，之后才能把最新参数更新到 ASS 文件", "err")
+		return
+	if not FileAccess.file_exists(_last_out_path):
+		_log("上次的 ASS 文件已不存在：%s" % _last_out_path, "err")
+		return
+	_set_busy(true)
+	status_label.text = "更新弹幕样式…"
+	# 上次合并过外部字幕：重新读取最新内容，读不到则仅更新弹幕样式
+	var sub_data := {}
+	if _last_used_sub:
+		if _last_sub_path != "" and FileAccess.file_exists(_last_sub_path):
+			sub_data = SubMerge.parse_file(_last_sub_path)
+			if not sub_data.get("ok", false):
+				_log("外部字幕重新读取失败，本次仅更新弹幕：" + str(sub_data.get("err", "")), "dim")
+				sub_data = {}
+		else:
+			_log("上次的外部字幕文件已不存在，本次仅更新弹幕", "dim")
+	var save_r := _render_and_save(_last_danmaku, sub_data, _last_out_path)
+	if not save_r.ok:
+		_set_busy(false)
+		status_label.text = ""
+		_log(str(save_r.err), "err")
+		return
+	status_label.text = "样式已更新"
 	_set_busy(false)
-	_log("字幕已保存：%s" % out_path, "ok")
+	_log("已按当前弹幕参数更新：%s" % _last_out_path, "ok")
+	_log_stats(save_r.gen.stats, save_r.sub_stats)
+
+func _log_stats(stats: Dictionary, sub_stats: Dictionary) -> void:
 	_log("统计：写入 %d 条弹幕（滚动/顶部/底部），彩色弹幕 %d 条；跳过高级弹幕 %d 条，密集时段延迟补发 %d 条，排队超时丢弃 %d 条"
 		% [stats.used, stats.colorful, stats.advanced, stats.delayed, stats.dropped_scroll + stats.dropped_fix], "dim")
 	if not sub_stats.is_empty():
 		_log("已合并字幕：%d 条字幕事件，%d 个字幕样式" % [int(sub_stats.get("sub_events", 0)), int(sub_stats.get("sub_styles", 0))], "ok")
-	_log("PotPlayer 打开视频即可显示弹幕（同名自动加载）；若未自动加载，请手动拖入该 ASS 文件。", "dim")
-
-	if auto_launch.button_pressed:
-		_launch_potplayer(video)
 
 ## 字幕样式配置（供 subtitle_merge 使用）
 func _sub_style_cfg() -> Dictionary:
