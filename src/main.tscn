@@ -644,7 +644,7 @@ use_native_dialog = true
 transparent_bg = true
 oversampling_override = 1.0
 title = "帮助 / 关于"
-size = Vector2i(640, 460)
+size = Vector2i(640, 500)
 visible = false
 transient = true
 borderless = true
@@ -741,6 +741,12 @@ text = "使用步骤
 看不到原视频的内嵌字幕？
 推荐一次性开启 PotPlayer 的次字幕：按 F5 打开选项 → 字幕 → 语言/同步/其他 → 勾选「当存在两个以上字幕语言时同时输出次字幕语言」→ 确定。之后播放含内嵌字幕的视频时，弹幕（主字幕）与内嵌字幕（次字幕）自动同时显示，一次设置永久生效。
 临时切换也可以：播放时右键 → 字幕 → 次字幕输出 → 添加字幕…（选择字幕文件），或选「依次选择字幕」（Ctrl+Alt+L）切换内嵌字幕轨。"
+
+[node name="HelpBlock" type="Control" parent="." unique_id=1637319766]
+visible = false
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
 
 [connection signal="text_submitted" from="Margin/Root/Left/LinkRow/LinkInput" to="." method="_on_link_submitted"]
 [connection signal="pressed" from="Margin/Root/Left/LinkRow/ParseBtn" to="." method="_do_parse"]

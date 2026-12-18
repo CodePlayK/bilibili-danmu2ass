@@ -46,6 +46,7 @@ const C_ERR := Color("dc2626")
 @onready var dlg_video: FileDialog = $VideoDialog
 @onready var dlg_pp: FileDialog = $PPDialog
 @onready var help_about_dialog: Window = $HelpAboutDialog
+@onready var help_block: Control = $HelpBlock
 @onready var link_history_btn: MenuButton = $Margin/Root/Left/LinkRow/LinkHistory
 @onready var video_history_btn: MenuButton = $Margin/Root/Left/VideoRow/VideoHistory
 @onready var sub_option: OptionButton = $Margin/Root/Left/SubRow/SubOption
@@ -65,6 +66,7 @@ var api: Node # BiliApiS 实例
 var resolved: Dictionary = {}
 var link_history: Array = [] # [{"link": String, "title": String}]
 var video_history: PackedStringArray = []
+var _help_tween: Tween = null
 const HISTORY_MAX := 10
 
 # ---------- 字幕合并状态 ----------
@@ -88,6 +90,7 @@ func _ready() -> void:
 	_load_settings()
 	_refresh_slider_labels()
 	_setup_history_menus()
+	help_block.gui_input.connect(_on_help_block_gui_input)
 	_refresh_sub_options()
 	# 字体注册表查询耗时，延后一帧执行让窗口先显示
 	_populate_font_options.call_deferred()
@@ -223,10 +226,61 @@ func _on_clear_cookie() -> void:
 	_log("Cookie 已清空", "ok")
 
 func _on_show_help_about() -> void:
+	if help_about_dialog.visible:
+		return
+	var card: Control = help_about_dialog.get_node("Margin/Panel")
+	help_block.show()
 	help_about_dialog.popup_centered()
+	await get_tree().process_frame
+	var target_pos := help_about_dialog.position
+	card.pivot_offset = card.size / 2.0
+	card.scale = Vector2(0.86, 0.86)
+	card.modulate.a = 0.0
+	help_about_dialog.position = target_pos + Vector2i(0, 16)
+	_kill_help_tween()
+	_help_tween = create_tween().set_parallel(true)
+	_help_tween.tween_property(card, "scale", Vector2.ONE, 0.34) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_help_tween.tween_property(card, "modulate:a", 1.0, 0.18) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_help_tween.tween_property(help_about_dialog, "position", target_pos, 0.34) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _on_help_about_close() -> void:
-	help_about_dialog.hide()
+	_close_help_about()
+
+func _close_help_about() -> void:
+	if not help_about_dialog.visible:
+		return
+	var card: Control = help_about_dialog.get_node("Margin/Panel")
+	_kill_help_tween()
+	_help_tween = create_tween().set_parallel(true)
+	_help_tween.tween_property(card, "scale", Vector2(0.85, 0.85), 0.18) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	_help_tween.tween_property(card, "modulate:a", 0.0, 0.12) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_help_tween.chain().tween_callback(func() -> void:
+		help_about_dialog.hide()
+		help_block.hide()
+		card.scale = Vector2.ONE
+		card.modulate.a = 1.0
+	)
+
+func _kill_help_tween() -> void:
+	if _help_tween != null and _help_tween.is_valid():
+		_help_tween.kill()
+	_help_tween = null
+
+func _unhandled_input(event: InputEvent) -> void:
+	if help_about_dialog.visible and event is InputEventKey \
+			and event.pressed and event.keycode == KEY_ESCAPE:
+		_close_help_about()
+		get_viewport().set_input_as_handled()
+
+## 点击弹窗之外的任意位置：关闭帮助/关于界面
+func _on_help_block_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		_close_help_about()
 
 func _on_quit() -> void:
 	_wait_font_thread()
